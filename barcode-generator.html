@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EAN-13 Barcode Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --border: #d2d2d7;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    margin: 0 0 28px;
+    font-size: 15px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrap { padding: 24px 14px 60px; }
+    h1 { font-size: 24px; }
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafafa;
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .radio-group {
+    display: flex;
+    gap: 8px;
+    background: #f0f0f2;
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .radio-group label {
+    flex: 1;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 0;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 14px;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+
+  .radio-group input[type="radio"] {
+    display: none;
+  }
+
+  .radio-group input[type="radio"]:checked + label {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  button {
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    font-family: inherit;
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { transform: scale(0.98); }
+
+  button.secondary {
+    background: #f0f0f2;
+    color: var(--text);
+  }
+
+  button.secondary:hover { background: #e5e5ea; }
+  button.secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .error {
+    color: #d70015;
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .results-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .barcode-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: #fafafa;
+    border-radius: 10px;
+    border: 1px solid #ececef;
+  }
+
+  .barcode-row .idx {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 30px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .barcode-row .code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    flex: 1;
+  }
+
+  .barcode-row svg {
+    max-height: 50px;
+    width: auto;
+  }
+
+  .copied-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(29, 29, 31, 0.92);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    backdrop-filter: blur(10px);
+  }
+
+  .copied-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>EAN-13 Barcode Generator</h1>
+  <p class="subtitle">Generate valid 13-digit EAN-13 codes with correct check digits.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="prefix">Prefix (2–12 digits)</label>
+        <input type="text" id="prefix" value="659" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="count">How many codes</label>
+        <input type="number" id="count" value="10" min="1" max="1000" />
+      </div>
+      <div>
+        <label for="start">Starting serial (optional)</label>
+        <input type="number" id="start" value="1" min="0" />
+      </div>
+      <div>
+        <label>Mode</label>
+        <div class="radio-group">
+          <input type="radio" id="mode-seq" name="mode" value="sequential" checked />
+          <label for="mode-seq">Sequential</label>
+          <input type="radio" id="mode-rand" name="mode" value="random" />
+          <label for="mode-rand">Random</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="generate">Generate</button>
+      <button class="secondary" id="copy" disabled>Copy all</button>
+      <button class="secondary" id="download" disabled>Download CSV</button>
+    </div>
+
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="card" id="results-card" style="display: none;">
+    <div class="results-header">
+      <h2>Results</h2>
+      <span class="subtitle" id="count-label" style="margin: 0; font-size: 13px;"></span>
+    </div>
+    <div class="results-list" id="results"></div>
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">Copied to clipboard</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let currentCodes = [];
+
+  function calcCheckDigit(twelve) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      const d = parseInt(twelve[i], 10);
+      sum += (i % 2 === 0) ? d : d * 3;
+    }
+    return (10 - (sum % 10)) % 10;
+  }
+
+  function padSerial(n, width) {
+    const s = String(n);
+    if (s.length > width) throw new Error(`Serial ${n} exceeds ${width} digits for this prefix`);
+    return s.padStart(width, "0");
+  }
+
+  function randomDigits(width) {
+    let s = "";
+    for (let i = 0; i < width; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+
+  function generate() {
+    const errEl = $("error");
+    errEl.textContent = "";
+
+    const prefix = $("prefix").value.trim();
+    const count = parseInt($("count").value, 10);
+    const start = parseInt($("start").value, 10) || 0;
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+
+    if (!/^\d+$/.test(prefix)) return fail("Prefix must be digits only.");
+    if (prefix.length < 2 || prefix.length > 12) return fail("Prefix must be 2–12 digits.");
+    if (prefix.startsWith("0")) return fail("Prefix cannot start with 0 (EAN-13 requirement).");
+    if (!count || count < 1 || count > 1000) return fail("Count must be between 1 and 1000.");
+
+    const middleWidth = 12 - prefix.length;
+    const codes = [];
+
+    try {
+      for (let i = 0; i < count; i++) {
+        const middle = (mode === "sequential")
+          ? padSerial(start + i, middleWidth)
+          : randomDigits(middleWidth);
+        const twelve = prefix + middle;
+        const check = calcCheckDigit(twelve);
+        codes.push(twelve + check);
+      }
+    } catch (e) {
+      return fail(e.message);
+    }
+
+    currentCodes = codes;
+    render();
+  }
+
+  function fail(msg) {
+    $("error").textContent = msg;
+    currentCodes = [];
+    $("results-card").style.display = "none";
+    $("copy").disabled = true;
+    $("download").disabled = true;
+  }
+
+  function render() {
+    const list = $("results");
+    list.innerHTML = "";
+
+    if (currentCodes.length === 0) {
+      $("results-card").style.display = "none";
+      return;
+    }
+
+    $("results-card").style.display = "block";
+    $("count-label").textContent = `${currentCodes.length} code${currentCodes.length === 1 ? "" : "s"}`;
+
+    currentCodes.forEach((code, i) => {
+      const row = document.createElement("div");
+      row.className = "barcode-row";
+
+      const idx = document.createElement("span");
+      idx.className = "idx";
+      idx.textContent = String(i + 1);
+
+      const codeEl = document.createElement("span");
+      codeEl.className = "code";
+      codeEl.textContent = code;
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+      row.appendChild(idx);
+      row.appendChild(codeEl);
+      row.appendChild(svg);
+      list.appendChild(row);
+
+      try {
+        JsBarcode(svg, code, {
+          format: "EAN13",
+          width: 1.4,
+          height: 40,
+          displayValue: false,
+          margin: 0,
+        });
+      } catch (e) {
+        svg.remove();
+      }
+    });
+
+    $("copy").disabled = false;
+    $("download").disabled = false;
+  }
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1500);
+  }
+
+  async function copyAll() {
+    if (currentCodes.length === 0) return;
+    const text = currentCodes.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Copied to clipboard");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("Copied to clipboard");
+    }
+  }
+
+  function downloadCsv() {
+    if (currentCodes.length === 0) return;
+    const rows = ["index,barcode"].concat(
+      currentCodes.map((c, i) => `${i + 1},${c}`)
+    );
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "barcodes.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  $("generate").addEventListener("click", generate);
+  $("copy").addEventListener("click", copyAll);
+  $("download").addEventListener("click", downloadCsv);
+
+  document.querySelectorAll("input").forEach((el) => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") generate();
+    });
+  });
+
+  generate();
+</script>
+</body>
+</html>
